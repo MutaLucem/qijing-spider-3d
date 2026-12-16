@@ -1109,6 +1109,13 @@ function resize(){
   light.width=Math.round(ink.width*.68);light.height=Math.round(ink.height*.68);aura.setTransform(light.width/1600,0,0,light.height/960,0,0);
   board=boardLayout(state,camera);anchors();
 }
+// The room edge is part of the common framing plane. Rebuild the card
+// coordinates whenever that edge moves so the cards remain attached to the
+// tabletop while the window/table proportion changes.
+function syncDeskLayout(){
+  if(variant)return;
+  board=boardLayout(state,camera);anchors();
+}
 
 
 let timerNotice=0, lastTap=null, audioContext, noise;
@@ -5776,7 +5783,7 @@ const world=(()=>{
   $('#lamplight').hidden=!cfg.lamp;$('#lamplight').style.setProperty('--power',cfg.dimmer);
   $('#roomSwitch span').textContent=profile.name;
   $('#curtainHandle').setAttribute('aria-valuenow',Math.round(cfg.curtain*100));
-  if(gl)applyLighting();if(detailView.active){detailView.show();if(commit)persistRoom();return;}if(cam){paint(cam);if(!busy&&!detailView.active&&!lookout.active)draw();}if(commit)persistRoom();
+   if(gl)applyLighting();if(detailView.active){detailView.show();if(commit)persistRoom();return;}if(cam){paint(cam);syncDeskLayout?.();if(!busy&&!detailView.active&&!lookout.active)draw();}if(commit)persistRoom();
  }
  let topEdge=250,edgeSlope=0;
  function paint(view){
